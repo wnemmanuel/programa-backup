@@ -1,7 +1,4 @@
 ## Zoe by Optimun
 
+Esta aplicación permite hacer las copias de seguridad de tus archivos y carpetas de manera automática y programada. Permitiendo enviar la copia a S3 de AWS.
 
-Aplication for Zoe by Optimun. This application is designed to provide users with a seamless experience while interacting with the Zoe platform. It includes features such as user authentication, data visualization, and real-time updates.
-
-
-2026
