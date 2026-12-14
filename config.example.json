@@ -1,0 +1,24 @@
+{
+  "sourcePaths": [
+    "C:\\Programas_optimun\\Zoe\\Datos",
+    "C:\\Programas_optimun\\Zoe\\Memory"
+  ],
+  "destinationPath": "D:\\Backups\\Zoe",
+  "scheduleTime": "23:30",
+  "runAsService": false,
+  "retentionDays": 30,
+  "winrarPath": "C:\\Program Files\\WinRAR\\rar.exe",
+  "compressionLevel": "m3",
+  "lockFilePath": "",
+  "logFilePath": "",
+  "email": {
+    "enabled": false,
+    "to": "",
+    "smtpHost": "",
+    "smtpPort": 587,
+    "smtpUser": "",
+    "notifyOnSuccess": false,
+    "notifyOnFailure": true
+  },
+  "minFreeSpaceMarginMB": 500
+}

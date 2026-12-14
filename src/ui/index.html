@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+    <title>Zoe Backup</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-lockup"><img class="brand-logo" src="LOGO_ZOE1.jpg" alt="Zoe" /><span class="brand-signature">by Optimun</span></div>
+      <div>
+        <h1>Zoe Backup</h1>
+        <p>Copias seguras y verificadas con WinRAR</p>
+      </div>
+      <button id="open-settings" class="settings-toggle" type="button" aria-label="Abrir configuración" title="Configuración"><span aria-hidden="true">⚙</span> Configuración</button>
+    </header>
+
+    <main>
+      <section class="welcome"><span class="eyebrow">TU INFORMACIÓN, PROTEGIDA</span><h2>Todo listo para cuidar tus datos.</h2><p>Una copia verificada, con un solo clic.</p></section>
+      <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <div class="dialog-heading"><div><span class="eyebrow">PERSONALIZA TU BACKUP</span><h2 id="settings-title">Configuración</h2></div><button id="close-settings" class="settings-close" type="button" aria-label="Cerrar configuración">×</button></div>
+      <div class="settings-content">
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <span class="step">1</span>
+            <h2>Carpetas origen</h2>
+            <p>Agrega todas las carpetas que deben incluirse en el backup.</p>
+          </div>
+          <button id="add-source" class="button secondary" type="button">+ Agregar carpetas</button>
+        </div>
+        <div id="source-list" class="source-list"></div>
+        <p id="source-empty" class="empty-state">Todavía no hay carpetas seleccionadas.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-heading compact">
+          <div>
+            <span class="step">2</span>
+            <h2>Destino del backup</h2>
+            <p>Puede ser otro disco, una unidad externa o una ubicación de red.</p>
+          </div>
+        </div>
+        <div class="path-picker">
+          <input id="destination" type="text" readonly placeholder="Selecciona una carpeta destino" />
+          <button id="select-destination" class="button secondary" type="button">Seleccionar</button>
+        </div>
+      </section>
+
+      <section class="card settings-card">
+        <div class="section-heading compact">
+          <div>
+            <span class="step">3</span>
+            <h2>Opciones</h2>
+            <p>WinRAR se detecta automáticamente.</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <label class="field wide">
+            <span>Ejecutable de WinRAR</span>
+            <input id="winrar-path" type="text" readonly />
+          </label>
+          <label class="field">
+            <span>Nivel de compresión</span>
+            <select id="compression-level">
+              <option value="m0">Sin compresión</option>
+              <option value="m1">Muy rápida</option>
+              <option value="m2">Rápida</option>
+              <option value="m3">Normal</option>
+              <option value="m4">Buena</option>
+              <option value="m5">Máxima</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Margen libre adicional (MB)</span>
+            <input id="space-margin" type="number" min="0" step="100" />
+          </label>
+        </div>
+      </section>
+
+      </div>
+      <div class="dialog-actions"><button id="save-settings" class="button primary" type="button">Guardar configuración</button><p id="settings-feedback" role="status"></p></div>
+      </dialog>
+      <section id="result-panel" class="result-panel hidden" aria-live="polite">
+        <div id="result-icon" class="result-icon">i</div>
+        <div class="result-content">
+          <strong id="result-title"></strong>
+          <p id="result-message"></p>
+          <details id="result-details" class="hidden">
+            <summary>Ver detalles</summary>
+            <pre id="result-detail-text"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section id="progress-panel" class="progress-panel card">
+        <div class="progress-heading">
+          <div>
+            <span>Progreso del backup</span>
+            <strong id="progress-stage">Listo para comenzar</strong>
+          </div>
+          <output id="progress-percent" for="progress-bar">0%</output>
+        </div>
+        <div
+          id="progress-bar"
+          class="progress-track"
+          role="progressbar"
+          aria-label="Progreso del backup"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section class="activity card">
+        <div class="activity-header">
+          <h2>Actividad</h2>
+          <span id="activity-status">Listo</span>
+        </div>
+        <div id="activity-log" class="activity-log">
+          <p>Configura las carpetas y valida antes de crear el backup.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="action-bar">
+      <span id="save-status">Configuración cargada</span>
+      <div>
+        <button id="validate" class="button secondary" type="button">Validar configuración</button>
+        <button id="run-backup" class="button primary" type="button" disabled>Crear backup ahora</button>
+      </div>
+    </footer>
+    </div>
+    <script src="renderer.js"></script>
+  </body>
+</html>

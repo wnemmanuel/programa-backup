@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+logs/
+.runtime/
+release/
+release-updated/
+<<<<<<< HEAD
+release-bak-excluidos/
+=======
+>>>>>>> af738d9310238001d6459ad207db14a6ce47ddd3
+out/
+config.json
+*.rar
+*.log
+*.lock

@@ -1,0 +1,52 @@
+{
+  "name": "backup-app-zoe",
+  "version": "1.0.0",
+  "description": "Servicio de backups automáticos para las carpetas Datos y Memory de Zoe, empaquetados con WinRAR.",
+  "main": "dist/electron/main.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.js",
+    "dist:win": "npm run build && electron-builder --win portable --x64",
+    "test": "npm run build && node --test tests/core.test.js",
+    "start": "node scripts/start-electron.js",
+    "dev": "npm run build && node scripts/start-electron.js",
+    "backup:manual": "ts-node src/core/backupRunner.ts",
+    "service:install": "ts-node src/service/install-service.ts",
+    "service:uninstall": "ts-node src/service/uninstall-service.ts"
+  },
+  "build": {
+    "appId": "co.optimunsoft.zoebackup",
+    "productName": "Zoe Backup",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "ZoeBackup.exe"
+    }
+  },
+  "dependencies": {
+    "check-disk-space": "^3.4.0",
+    "dotenv": "^16.4.5",
+    "fs-extra": "^11.2.0",
+    "node-windows": "^1.0.0-beta.8",
+    "systray2": "^2.1.4",
+    "winston": "^3.13.0",
+    "winston-daily-rotate-file": "^5.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/montserrat": "^5.3.0",
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.14.0",
+    "electron": "^44.9.1",
+    "electron-builder": "^26.18.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  }
+}
