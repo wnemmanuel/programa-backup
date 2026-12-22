@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { randomBytes } from 'crypto';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -42,9 +43,14 @@ export function baseNameForDate(date: Date): string {
   return `${MESES[date.getMonth()]}_${date.getDate()}_${date.getFullYear()}`;
 }
 
+/** Identificador aleatorio con 64 bits de entropía para evitar nombres repetidos localmente y en S3. */
+export function randomFileId(): string {
+  return randomBytes(8).toString('hex').toUpperCase();
+}
+
 /**
- * Devuelve la ruta completa (sin repetir nombres) del archivo .rar a crear.
- * Si el nombre ya existe, agrega "_2", luego "_3", etc.
+ * Devuelve la ruta completa del archivo .rar con un identificador aleatorio.
+ * Si ocurriera una colisión local, genera automáticamente otro identificador.
  */
 export function getArchivePath(
   destDir: string,
@@ -53,11 +59,9 @@ export function getArchivePath(
 ): string {
   const datedName = baseNameForDate(date);
   const base = identity ? `${identityPrefix(identity)}-${datedName}` : datedName;
-  let candidate = path.join(destDir, `${base}.rar`);
-  let n = 2;
-  while (fs.existsSync(candidate)) {
-    candidate = path.join(destDir, `${base}_${n}.rar`);
-    n++;
-  }
+  let candidate: string;
+  do {
+    candidate = path.join(destDir, `${base}-${randomFileId()}.rar`);
+  } while (fs.existsSync(candidate));
   return candidate;
 }

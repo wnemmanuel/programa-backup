@@ -6,7 +6,7 @@ const { spawn } = require('node:child_process');
 const test = require('node:test');
 
 const { validateConfig } = require('../dist/config/configService.js');
-const { baseNameForDate, getArchivePath, identityPrefix } = require('../dist/core/namingService.js');
+const { baseNameForDate, getArchivePath, identityPrefix, randomFileId } = require('../dist/core/namingService.js');
 const { detectOpenFiles } = require('../dist/core/openFileDetector.js');
 const { compress } = require('../dist/core/compressor.js');
 const { cloudFileName } = require('../dist/core/cloudUploader.js');
@@ -36,14 +36,16 @@ test('valida los campos esenciales de configuración', () => {
   assert.ok(result.errors.length >= 6);
 });
 
-test('genera nombres españoles y evita repetirlos', async (context) => {
+test('genera nombres españoles con identificadores aleatorios', async (context) => {
   const directory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'zoe-name-'));
   context.after(() => fs.promises.rm(directory, { recursive: true, force: true }));
   const date = new Date(2026, 6, 20, 12, 0, 0);
   assert.equal(baseNameForDate(date), 'Julio_20_2026');
   const first = getArchivePath(directory, date);
-  await fs.promises.writeFile(first, 'test');
-  assert.equal(path.basename(getArchivePath(directory, date)), 'Julio_20_2026_2.rar');
+  const second = getArchivePath(directory, date);
+  assert.match(path.basename(first), /^Julio_20_2026-[A-F0-9]{16}\.rar$/);
+  assert.match(randomFileId(), /^[A-F0-9]{16}$/);
+  assert.notEqual(first, second);
 });
 
 test('agrega la identificación empresarial al nombre del backup', async (context) => {
@@ -58,9 +60,9 @@ test('agrega la identificación empresarial al nombre del backup', async (contex
   };
   const date = new Date(2026, 11, 22, 12, 0, 0);
   assert.equal(identityPrefix(identity), 'Empresa-Ejemplo-SAS-900123456-7-123-4');
-  assert.equal(
+  assert.match(
     path.basename(getArchivePath(directory, date, identity)),
-    'Empresa-Ejemplo-SAS-900123456-7-123-4-Diciembre_22_2026.rar'
+    /^Empresa-Ejemplo-SAS-900123456-7-123-4-Diciembre_22_2026-[A-F0-9]{16}\.rar$/
   );
 });
 
