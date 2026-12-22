@@ -10,6 +10,18 @@ import { validateAll } from '../core/validator';
 let mainWindow: BrowserWindow | null = null;
 let lastGeneratedArchivePath: string | undefined;
 
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+
+function showMainWindow(): void {
+  if (!mainWindow) {
+    createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  if (!mainWindow.isVisible()) mainWindow.show();
+  mainWindow.focus();
+}
+
 function configPath(): string {
   return app.isPackaged
     ? path.join(app.getPath('userData'), 'config.json')
@@ -99,11 +111,17 @@ ipcMain.handle('cloud:upload-last-backup', async () => {
   return result;
 });
 
-app.whenReady().then(() => {
-  createWindow();
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => showMainWindow());
+  app.whenReady().then(() => {
+    createWindow();
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+      else showMainWindow();
+    });
   });
-});
+}
 
 app.on('window-all-closed', () => app.quit());
