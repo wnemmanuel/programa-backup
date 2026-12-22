@@ -4,9 +4,11 @@ import path from 'path';
 import { BackupConfig } from '../config/types';
 import { loadConfig, saveConfig, validateConfig } from '../config/configService';
 import { runBackup } from '../core/backupRunner';
+import { uploadBackupToCloud } from '../core/cloudUploader';
 import { validateAll } from '../core/validator';
 
 let mainWindow: BrowserWindow | null = null;
+let lastGeneratedArchivePath: string | undefined;
 
 function configPath(): string {
   return app.isPackaged
@@ -76,11 +78,25 @@ ipcMain.handle('backup:validate', async (_event, config: BackupConfig) => {
   return validateAll(config);
 });
 ipcMain.handle('backup:run', async (_event, config: BackupConfig) => {
-  return runBackup(config, {
+  lastGeneratedArchivePath = undefined;
+  const result = await runBackup(config, {
     lockFilePath: runtimePath('backup.lock'),
     logFilePath: runtimePath(path.join('logs', 'backup.log')),
     onProgress: (progress) => mainWindow?.webContents.send('backup:progress', progress),
   });
+  if (result.ok && result.archivePath) lastGeneratedArchivePath = result.archivePath;
+  return result;
+});
+ipcMain.handle('cloud:upload-last-backup', async () => {
+  if (!lastGeneratedArchivePath) {
+    return { ok: false, message: 'Primero debes generar un backup correctamente' };
+  }
+  const config = await loadConfig(configPath());
+  const result = await uploadBackupToCloud(lastGeneratedArchivePath, config, (progress) => {
+    mainWindow?.webContents.send('cloud:upload-progress', progress);
+  });
+  if (result.ok) lastGeneratedArchivePath = undefined;
+  return result;
 });
 
 app.whenReady().then(() => {

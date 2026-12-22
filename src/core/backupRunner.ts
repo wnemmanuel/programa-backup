@@ -147,7 +147,7 @@ export async function runBackup(
       };
     }
 
-    const archivePath = getArchivePath(config.destinationPath);
+    const archivePath = getArchivePath(config.destinationPath, new Date(), config);
     partialPath = archivePath.replace(/\.rar$/i, '.partial.rar');
     report('compressing', `Creando ${path.basename(archivePath)}`, 20);
     const result = await compress({

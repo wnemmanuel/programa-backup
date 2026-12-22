@@ -93,11 +93,7 @@ export async function getFolderSize(dir: string): Promise<{ bytes: number; skipp
       try {
         if (entry.isDirectory()) {
           pending.push(full);
-<<<<<<< HEAD
         } else if (entry.isFile() && !entry.name.toLowerCase().endsWith('.bak')) {
-=======
-        } else if (entry.isFile()) {
->>>>>>> af738d9310238001d6459ad207db14a6ce47ddd3
           bytes += (await fs.promises.stat(full)).size;
         }
       } catch {

@@ -1,4 +1,4 @@
-const state = { config: null, busy: false, validated: false };
+const state = { config: null, busy: false, validated: false, lastBackupPath: null };
 
 const settingsDialog = document.querySelector('#settings-dialog');
 document.querySelector('#open-settings').addEventListener('click', () => {
@@ -17,6 +17,11 @@ document.querySelector('#save-settings').addEventListener('click', async () => {
 });
 
 const elements = {
+  companyName: document.querySelector('#company-name'),
+  nit: document.querySelector('#nit'),
+  verificationDigit: document.querySelector('#verification-digit'),
+  companyId: document.querySelector('#company-id'),
+  branchId: document.querySelector('#branch-id'),
   sourceList: document.querySelector('#source-list'),
   sourceEmpty: document.querySelector('#source-empty'),
   destination: document.querySelector('#destination'),
@@ -27,6 +32,8 @@ const elements = {
   selectDestination: document.querySelector('#select-destination'),
   validate: document.querySelector('#validate'),
   runBackup: document.querySelector('#run-backup'),
+  uploadCloud: document.querySelector('#upload-cloud'),
+  uploadCloudLabel: document.querySelector('#upload-cloud-label'),
   saveStatus: document.querySelector('#save-status'),
   activityStatus: document.querySelector('#activity-status'),
   activityLog: document.querySelector('#activity-log'),
@@ -85,6 +92,11 @@ function renderSources() {
 function readForm() {
   return {
     ...state.config,
+    companyName: elements.companyName.value.trim(),
+    nit: elements.nit.value.trim(),
+    verificationDigit: elements.verificationDigit.value.trim(),
+    companyId: Number(elements.companyId.value),
+    branchId: Number(elements.branchId.value),
     destinationPath: elements.destination.value.trim(),
     winrarPath: elements.winrarPath.value.trim(),
     compressionLevel: elements.compressionLevel.value,
@@ -94,6 +106,11 @@ function readForm() {
 
 function renderConfig() {
   renderSources();
+  elements.companyName.value = state.config.companyName || '';
+  elements.nit.value = state.config.nit || '';
+  elements.verificationDigit.value = state.config.verificationDigit || '';
+  elements.companyId.value = state.config.companyId > 0 ? String(state.config.companyId) : '';
+  elements.branchId.value = state.config.branchId > 0 ? String(state.config.branchId) : '';
   elements.destination.value = state.config.destinationPath || '';
   elements.winrarPath.value = state.config.winrarPath || '';
   elements.compressionLevel.value = state.config.compressionLevel || 'm3';
@@ -102,17 +119,20 @@ function renderConfig() {
 
 function markChanged() {
   state.validated = false;
+  state.lastBackupPath = null;
   elements.runBackup.disabled = true;
+  elements.uploadCloud.disabled = true;
   elements.saveStatus.textContent = 'Cambios pendientes de validar';
   hideResult();
 }
 
 function setBusy(busy, status = 'Listo') {
   state.busy = busy;
-  [elements.addSource, elements.selectDestination, elements.validate, elements.runBackup].forEach(
+  [elements.addSource, elements.selectDestination, elements.validate, elements.runBackup, elements.uploadCloud].forEach(
     (button) => (button.disabled = busy)
   );
   elements.runBackup.disabled = busy || !state.validated;
+  elements.uploadCloud.disabled = busy || !state.lastBackupPath;
   elements.activityStatus.textContent = status;
   elements.runBackup.textContent = busy ? 'Procesando…' : 'Crear backup ahora';
 }
@@ -179,7 +199,15 @@ elements.selectDestination.addEventListener('click', async () => {
   }
 });
 
-[elements.compressionLevel, elements.spaceMargin].forEach((control) =>
+[
+  elements.companyName,
+  elements.nit,
+  elements.verificationDigit,
+  elements.companyId,
+  elements.branchId,
+  elements.compressionLevel,
+  elements.spaceMargin,
+].forEach((control) =>
   control.addEventListener('input', markChanged)
 );
 
@@ -212,6 +240,8 @@ elements.validate.addEventListener('click', async () => {
 
 elements.runBackup.addEventListener('click', async () => {
   if (state.busy || !state.validated) return;
+  state.lastBackupPath = null;
+  elements.uploadCloud.disabled = true;
   setBusy(true, 'Preparando backup');
   setProgress(0, 'Preparando el proceso');
   clearLog();
@@ -228,6 +258,7 @@ elements.runBackup.addEventListener('click', async () => {
         (result.openFiles || []).join('\n')
       );
     } else if (result.ok) {
+      state.lastBackupPath = result.archivePath || null;
       setProgress(100, 'Backup completado', 'complete');
       showResult(
         result.status === 'warning' ? 'warning' : 'success',
@@ -246,6 +277,44 @@ elements.runBackup.addEventListener('click', async () => {
   } finally {
     setBusy(false);
   }
+});
+
+elements.uploadCloud.addEventListener('click', async () => {
+  if (state.busy || !state.lastBackupPath) return;
+  setBusy(true, 'Subiendo a la nube');
+  setProgress(0, 'Preparando subida a la nube', 'running');
+  elements.uploadCloud.classList.add('uploading');
+  elements.uploadCloudLabel.textContent = 'Subiendo…';
+  hideResult();
+  addLog(`Solicitando acceso de subida para ${state.lastBackupPath.split(/[\\/]/).pop()}…`);
+  try {
+    const result = await window.backupApp.uploadLastBackup();
+    if (result.ok) {
+      state.lastBackupPath = null;
+      setProgress(100, 'Subida a la nube completada', 'complete');
+      addLog(result.message);
+      showResult('success', 'Backup almacenado en la nube', result.message, result.etag || '');
+    } else {
+      elements.progressPanel.classList.add('failed');
+      addLog(result.message);
+      showResult('error', 'No se pudo subir el backup', result.message);
+    }
+  } catch (error) {
+    elements.progressPanel.classList.add('failed');
+    addLog(error.message);
+    showResult('error', 'No se pudo subir el backup', error.message);
+  } finally {
+    elements.uploadCloud.classList.remove('uploading');
+    elements.uploadCloudLabel.textContent = 'Subir a la nube';
+    setBusy(false);
+  }
+});
+
+window.backupApp.onUploadProgress((progress) => {
+  if (!state.busy) return;
+  elements.activityStatus.textContent = progress.message;
+  elements.uploadCloudLabel.textContent = `Subiendo ${progress.percent}%`;
+  setProgress(progress.percent, progress.message, 'running');
 });
 
 window.backupApp.onProgress((progress) => {

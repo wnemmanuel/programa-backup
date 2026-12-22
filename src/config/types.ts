@@ -9,6 +9,12 @@ export interface EmailConfig {
 }
 
 export interface BackupConfig {
+  /** Datos que identifican la empresa y forman el prefijo del archivo de backup. */
+  companyName: string;
+  nit: string;
+  verificationDigit: string;
+  companyId: number;
+  branchId: number;
   /** Una o varias carpetas origen (pueden estar en C:, D:, Z: de red, etc.) */
   sourcePaths: string[];
   /** Carpeta donde se guardan los .rar */

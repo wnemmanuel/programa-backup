@@ -6,6 +6,11 @@ const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const COMPRESSION_LEVELS = new Set(['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
 
 export const DEFAULT_CONFIG: BackupConfig = {
+  companyName: '',
+  nit: '',
+  verificationDigit: '',
+  companyId: 0,
+  branchId: 0,
   sourcePaths: [],
   destinationPath: '',
   scheduleTime: '23:30',
@@ -29,6 +34,24 @@ export const DEFAULT_CONFIG: BackupConfig = {
 
 export function validateConfig(config: BackupConfig): ConfigValidationResult {
   const errors: string[] = [];
+  const companyName = typeof config.companyName === 'string' ? config.companyName.trim() : '';
+  const nit = typeof config.nit === 'string' ? config.nit.trim() : '';
+  const verificationDigit = typeof config.verificationDigit === 'string'
+    ? config.verificationDigit.trim()
+    : '';
+  if (!companyName) errors.push('Ingresa el nombre de la empresa');
+  else if (companyName.length > 100) errors.push('El nombre de la empresa no puede superar 100 caracteres');
+  if (!nit) errors.push('Ingresa el NIT de la empresa');
+  else if (nit.length > 20) errors.push('El NIT no puede superar 20 caracteres');
+  if (!/^\d$/.test(verificationDigit)) {
+    errors.push('El dígito de verificación debe ser un solo número');
+  }
+  if (!Number.isSafeInteger(config.companyId) || config.companyId < 1) {
+    errors.push('El ID de empresa debe ser un número entero mayor que cero');
+  }
+  if (!Number.isSafeInteger(config.branchId) || config.branchId < 1) {
+    errors.push('El ID de sucursal debe ser un número entero mayor que cero');
+  }
   if (!Array.isArray(config.sourcePaths) || config.sourcePaths.length === 0) {
     errors.push('Agrega al menos una carpeta origen');
   } else {
@@ -63,6 +86,11 @@ function mergeConfig(value: Partial<BackupConfig>): BackupConfig {
   return {
     ...DEFAULT_CONFIG,
     ...value,
+    companyName: typeof value.companyName === 'string' ? value.companyName.trim() : '',
+    nit: typeof value.nit === 'string' ? value.nit.trim() : '',
+    verificationDigit: typeof value.verificationDigit === 'string' ? value.verificationDigit.trim() : '',
+    companyId: Number(value.companyId) || 0,
+    branchId: Number(value.branchId) || 0,
     sourcePaths: Array.isArray(value.sourcePaths) ? value.sourcePaths : [],
     email: { ...DEFAULT_CONFIG.email, ...(value.email ?? {}) },
   };

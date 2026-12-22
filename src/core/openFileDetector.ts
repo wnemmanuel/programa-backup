@@ -25,10 +25,7 @@ $locked = [System.Collections.Generic.List[string]]::new()
 foreach ($root in $roots) {
   $files = Get-ChildItem -LiteralPath $root -File -Recurse -Force -ErrorAction SilentlyContinue
   foreach ($file in $files) {
-<<<<<<< HEAD
     if ($file.Extension -ieq '.bak') { continue }
-=======
->>>>>>> af738d9310238001d6459ad207db14a6ce47ddd3
     try {
       $stream = [System.IO.File]::Open(
         $file.FullName,

@@ -1,4 +1,9 @@
 {
+  "companyName": "Empresa Ejemplo SAS",
+  "nit": "900123456",
+  "verificationDigit": "7",
+  "companyId": 123,
+  "branchId": 1,
   "sourcePaths": [
     "C:\\Programas_optimun\\Zoe\\Datos",
     "C:\\Programas_optimun\\Zoe\\Memory"

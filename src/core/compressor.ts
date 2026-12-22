@@ -120,10 +120,7 @@ export async function compress(opts: CompressOptions): Promise<CompressResult> {
   const args = [
     'a',          // agregar al archivo
     '-r',         // incluir subcarpetas
-<<<<<<< HEAD
     '-x*.bak',    // excluir archivos .bak en todos los niveles
-=======
->>>>>>> af738d9310238001d6459ad207db14a6ce47ddd3
     '-ep1',       // no guardar la ruta base completa
     '-y',         // responder "sí" a cualquier pregunta (nunca esperar al usuario)
     '-idn',       // oculta nombres, pero conserva el porcentaje global
